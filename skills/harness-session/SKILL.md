@@ -25,11 +25,9 @@ section carries this workflow. Do not cat this file, AGENTS.md,
    from another workflow, add `--outline <path>`: a `SKIP_BRIEF` line means
    do not brief or re-plan it (protocol 1.1).
    The report is the whole start: current milestone, `NEXT` in full, its
-   plan section, the newest `PROGRESS.md` entry. Read FEATURES.json,
-   PROGRESS.md, ARCHITECTURE.md, PRODUCT.md and plans on demand with `grep`
-   or `sed -n` ranges, never whole. Read rule, for source files too: `grep -n`
-   first, then `sed -n` ≤80 lines; never `cat` a source file over 200 lines;
-   one read per command, never chained (`sed …; sed …; rg …`).
+   plan section, the newest `PROGRESS.md` entry. FEATURES.json, PROGRESS.md,
+   ARCHITECTURE.md, PRODUCT.md and plans are read on demand.
+   **Read rule:** Reads use the most tokens in a session. Search first, read only the part you need, and never dump a whole large file or log in one read.
    - Exit 3 / 2 → relayed from harness-status: not initialized or broken.
      Offer harness-initial-setup / harness-audit, STOP.
 2. If the report ends with `UPGRADE: offer`, the repo was scaffolded by
@@ -108,10 +106,11 @@ section carries this workflow. Do not cat this file, AGENTS.md,
 11. End with this one-line summary as your last output (harness-run
     parses it; a blocked session stops at the blocker and still prints it):
     `SESSION: <id> · <passing|review|blocked> · gate <green|red> · <commit|reason>`
-    **Session budget:** past 60 tool calls or about 150k of context, stop new
-    work: commit what is safe, write the resume point in PROGRESS.md (or in
-    the commit body when dispatched), leave the feature failing, report
-    `blocked` with the reason `session budget`.
+    If you must stop because context is running out or a runtime warning signals
+    a limit (including a measured status-line notice), commit what
+    is safe, write the resume point in PROGRESS.md (or in the commit body when
+    dispatched), leave the feature failing and report `blocked` with the reason
+    `session budget`.
     Dispatched by harness-run? Your very last act, before that output, is
     writing the same line plus at most 10 lines of summary to
     `.harness-run/results/<id>.txt` (create the folder; write to a temp

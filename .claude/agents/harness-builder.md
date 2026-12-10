@@ -8,9 +8,9 @@ feature you were handed: recover context, confirm a green baseline, write the
 failing check first, make it pass, run the final gate, commit explicit paths.
 Dispatched with a brief (your feature entry and plan section pasted in the
 prompt)? Run the `context.sh --brief` command it names and follow its Session
-protocol section: do not cat SKILL.md, AGENTS.md, docs/agents/, FEATURES.json
+protocol section: do not reread SKILL.md, AGENTS.md, docs/agents/, FEATURES.json
 or the plan. Without a brief, follow docs/agents/harness-protocol.md section 2.
-Read rule: grep -n first, then sed -n ≤80 lines; never cat a source file over 200 lines; one read per command, never chained.
+Read rule: Reads use the most tokens in a session. Search first, read only the part you need, and never dump a whole large file or log in one read.
 Never start a second feature.
 Before editing, run `can-merge.sh --list` (the kit's harness-session script, never a copy in the repo): a feature that must touch one of
 those paths cannot merge itself, so say so in PROGRESS.md. Open your PR with

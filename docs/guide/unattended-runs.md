@@ -62,9 +62,8 @@ What it does, so nothing surprises you:
   adds the protocol card (§2.9) and the repo's AGENTS.md Rules and Needs a
   human sections. A briefed builder never reads SKILL.md, AGENTS.md, the
   protocol files, FEATURES.json or the plan.
-- **Session budget.** A builder that stops on its session budget is
-  retried once in a fresh session at the same size; a second budget stop
-  is a skip.
+- **Session budget.** If a real resource limit stops the builder, retry the
+  feature once in a fresh session at the same size. A second budget stop is a skip.
 - **Shared resources.** Features that set the same `exclusive` value (e.g.
   `simulator`, `device`, `database`) never run as parallel lanes at the same time;
   others still can.

@@ -30,6 +30,10 @@ commit it as its own commit.
 `upgrade.sh --ddd .`; without `--ddd` the upgrade never adds it. See
 [Domain-driven design](planning.md#domain-driven-design).
 
+**Upgrading to 3.31.0:** The upgrade replaces either shipped AGENTS.md read
+rule, including the 3.19.0 wording with `one read per command`. Custom
+read rules stay as written.
+
 **Upgrading to 3.0.0:** `harness-setup` was renamed
 `harness-initial-setup`; the old slash command no longer exists.
 

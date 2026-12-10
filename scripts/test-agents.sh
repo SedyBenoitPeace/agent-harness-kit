@@ -143,9 +143,8 @@ bash scripts/gen-agents.sh "$t" >/dev/null
 for f in "$t/.claude/agents/harness-builder.md" "$t/.github/agents/harness-builder.agent.md" "$t/.codex/agents/harness-builder.toml" \
          "$t/.claude/agents/harness-builder-medium.md"; do
   grep -qF 'context.sh --brief' "$f" || fail "$f: briefed builder must start from context.sh --brief"
-  grep -qF 'do not cat SKILL.md, AGENTS.md' "$f" || fail "$f: briefed builder must not cat SKILL.md/AGENTS.md"
-  grep -qF 'grep -n first, then sed -n ≤80 lines; never cat a source file over 200 lines' "$f" || fail "$f: read rule missing"
-  grep -qF 'one read per command, never chained' "$f" || fail "$f: read rule must forbid chained reads (M44-001)"
+  grep -qF 'do not reread SKILL.md, AGENTS.md' "$f" || fail "$f: briefed builder must skip re-reading SKILL.md/AGENTS.md"
+  grep -qF 'Reads use the most tokens in a session. Search first, read only the part you need, and never dump a whole large file or log in one read.' "$f" || fail "$f: one-line read rule missing (M70-001)"
 done
 
 chk="M58-001.1 standards findings are NOTE-only @critical"

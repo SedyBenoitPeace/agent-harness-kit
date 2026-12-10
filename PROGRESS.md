@@ -3,6 +3,22 @@
 Newest-first session log. One entry per working session. Read this (plus
 `git log -20` and FEATURES.json) at the start of every session.
 
+## 2026-12-10 -- session 112 (M70 session limits and focused reads)
+
+- Branch: `unhobble-budget-reads`.
+- Done: M70-001, released as 3.31.0. Builders report `session budget` when a
+  real limit requires a stop. The orchestrators retry once. The read rule
+  describes what to read, and upgrades replace both shipped versions while
+  preserving custom wording.
+- Decisions: Kept the measured Claude status-line notice and made its
+  advisory role explicit. Kept the protocol vendor-neutral. The external
+  mirror sync was verified on a temporary copy.
+- Gate: GREEN (bash scripts/e2e.sh with the CI toolset). Claude plugin
+  tests passed separately (56 tests). Strict validation in the installed
+  Claude CLI reports the existing plugin-root CLAUDE.md warning.
+- Next: Review the PR, sync the external template mirror for the release,
+  and measure tokens and budget stops in a comparable live run.
+
 ## 2026-11-23 -- session 111 (M69 lanes like a merge queue, providers by script)
 
 - Branch: `optimistic-lanes`.

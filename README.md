@@ -126,10 +126,10 @@ ADRs)?"_ (default no). Ends with the agents generated for every CLI
 
 One bounded session for one feature. It starts from a short brief
 (`context.sh`, under 80 lines: the milestone, the next feature's entry and
-plan section, the last PROGRESS entry), reads everything else with
-`grep -n` + `sed -n` ≤80 lines, runs builds and tests through `quiet.sh`
-(full log on disk, only errors and the tail printed) and ends after about
-60 tool calls or 150k tokens with a resume point. Only feature work runs a
+plan section, the last PROGRESS entry).
+Reads use the most tokens in a session. Search first, read only the part you need, and never dump a whole large file or log in one read.
+Builds and tests run through `quiet.sh` (full log on disk, only errors and the tail printed).
+A real resource limit can end the session with a resume point. Only feature work runs a
 session: moving a file or fixing a doc is a small task, done and checked
 once. Ends with one `SESSION:` line.
 

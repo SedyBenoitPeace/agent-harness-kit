@@ -12,6 +12,22 @@ phrases that document it (or `README: none (<reason>)`; `scripts/check-readme.sh
 checks them); run `bash scripts/sync-template.sh <path to
 agent-harness-template>` and open a PR there; gate green; PR.
 
+## 3.31.0 — 2026-12-10
+
+- Session budget stops now depend on real resource signals (M70-001).
+  Builders save a resume point when they must stop. Orchestrators retry
+  once in a fresh session. The Claude edition still shows its measured
+  context notice.
+- One read rule across the protocol, builder agents and scaffolds
+  (M70-001). Search first, read only the part you need need from large files and
+  logs. Existing AGENTS.md files keep custom wording during upgrades.
+
+Upgrade:
+- Run harness-upgrade-structure to refresh the protocol and builder agents
+  and update either shipped read rule in AGENTS.md.
+
+README: `Search first, read only the part you need`, `A real resource limit`
+
 ## 3.30.0 — 2026-11-23
 
 - Lanes work like a merge queue (M69-001; owner report: nine features in

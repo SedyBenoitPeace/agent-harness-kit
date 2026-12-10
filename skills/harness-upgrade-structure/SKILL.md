@@ -23,8 +23,8 @@ commits it. It is **not** for new repos: that is harness-initial-setup.
      and commits nothing.
 2. Read the `CHANGED:` / `OK:` / `TODO:` lines and tell the human what
    changed in two or three lines: the protocol copy recopied, the
-   harness-run line and the read rule (`grep -n` first, then `sed -n` ≤80
-   lines; since 3.15.0) and the feature-work scope of the session loop
+   harness-run line, the read rule (3.31.0 updates either shipped wording
+   and keeps custom rules) and the feature-work scope of the session loop
    (since 3.16.0: small tasks skip it) added to AGENTS.md, the vendor pointer
    files importing AGENTS.md with `@AGENTS.md` and AGENTS.md saying the harness
    applies with or without the plugin (since 3.17.0), agent files regenerated (restart

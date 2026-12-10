@@ -141,7 +141,7 @@ the scripts named here are in its `SCRIPTS:` folder.
 - One feature: the id in your brief. The brief holds its entry and plan
   section; do not read FEATURES.json, the plan, SKILL.md, AGENTS.md or
   `docs/agents/` again.
-- Read rule: `grep -n` first, then `sed -n` ≤80 lines; never `cat` a source file over 200 lines; one read per command, never chained (`sed …; sed …; rg …`).
+- Read rule: Reads use the most tokens in a session. Search first, read only the part you need, and never dump a whole large file or log in one read.
   Start from the brief's `paths`.
 - Baseline: `run-gate.sh baseline .` before any edit (`baseline reused` is
   green; red → fixing the gate is the session). A parallel lane skips it.
@@ -158,8 +158,9 @@ the scripts named here are in its `SCRIPTS:` folder.
   Built with the gate green and only a human check left: `deferred`, notes
   `Needs a human: verify — <the check>`; an unattended run builds its
   dependents on it.
-- Budget: past 60 tool calls or about 150k of context, commit what is safe,
-  leave a resume point, report `blocked` with reason `session budget`.
+- If you must stop because context is running out or a runtime warning signals a limit
+  (including a measured status-line notice), commit what is safe,
+  leave a resume point and report `blocked` with reason `session budget`.
 - Last act: write the SESSION line plus ≤10 summary lines to
   `.harness-run/results/<id>.txt` (temp file, then `mv`), then print
   `SESSION: <id> · <passing|review|blocked> · gate <green|red> · <commit|reason>`.

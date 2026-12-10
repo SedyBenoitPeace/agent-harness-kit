@@ -26,10 +26,9 @@ one-feature discipline keeps every session recoverable and reviewable.
 
 Start from the session brief (`context.sh`: current milestone, NEXT, its
 plan section, newest PROGRESS entry, recent commits). `FEATURES.json`,
-`PROGRESS.md`, `ARCHITECTURE.md`, `PRODUCT.md` and plans are read on demand
-with `grep` or `sed -n` ranges, never whole.
+`PROGRESS.md`, `ARCHITECTURE.md`, `PRODUCT.md` and plans are read on demand.
 Without the script: `git log -20`, the newest `PROGRESS.md` entry, then the NEXT entry in `FEATURES.json`.
-**Read rule:** `grep -n` first, then `sed -n` ≤80 lines; never `cat` a source file over 200 lines; one read per command, never chained (`sed …; sed …; rg …`).
+**Read rule:** Reads use the most tokens in a session. Search first, read only the part you need, and never dump a whole large file or log in one read.
 
 Trust the repo over your assumptions. If PROGRESS.md and the git log
 disagree, the git log wins; note the discrepancy in your session entry.
@@ -100,7 +99,7 @@ this is the rule that keeps it safe.
 test runners) through `quiet.sh <name> -- <command>`, never raw.** The full
 output goes to `.harness-run/logs/`; you see the exit code, up to 40 error
 lines and the last 20. Without the plugin, redirect to a log there yourself
-and show the same. Search a log (`grep`, `sed -n`), never read it whole.
+and show the same. Search the log and read only the relevant output.
 
 Stay inside the selected feature: a passing gate's warning that is
 already tracked by another failing or deferred feature is out of scope —
@@ -128,9 +127,9 @@ requires it.
    few words (or `none`), so a reviewer can ask for a skipped option
    instead of rediscovering it.
 
-Not done when you must stop, or past 60 tool calls or about 150k of context
-(the session budget)? Commit what is safe, leave `"failing"`, write the
-resume point in PROGRESS.md, end `SESSION: <id> · blocked · gate <green|red> · session budget`.
+If you must stop because context is running out or a runtime warning signals a limit
+(including a measured status-line notice), commit what is safe, leave
+`"failing"`, write the resume point in PROGRESS.md and end `SESSION: <id> · blocked · gate <green|red> · session budget`.
 
 ### 2.6 Branch discipline
 

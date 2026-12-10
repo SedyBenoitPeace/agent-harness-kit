@@ -81,9 +81,9 @@ permissions only — never a skip-all-permissions flag.
    "restart the CLI to load the builder agents" (never a stand-in subagent).
 4. Verified (`NEXT` no longer names the id, tree clean) → print
    `<id> passing · <commit>`, loop.
-5. A `blocked` line with the reason `session budget` is retried
-   once in a fresh session at the same size (the builder left a resume point);
-   a second `session budget` is a skip (below).
+5. When the builder reports `blocked` with reason `session budget` after a real
+   resource limit, retry once in a fresh session at the same size from its resume
+   point. A second `session budget` is a skip (below).
    **Skip, don't stop,** when the session is `blocked`, its gate is red,
    the evaluator returned NEEDS_WORK twice, or `second-opinion.sh` exited 2
    or printed `VERDICT: REJECTED` (where harness-run would STOP and relay):

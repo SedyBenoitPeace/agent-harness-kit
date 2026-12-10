@@ -419,7 +419,7 @@ grep -Eq 'brief.*plan.*run' <<< "$GUIDE" || fail "README: lifecycle must show br
 
 # --- continuous runs documented end to end (M20) -----------------------------
 
-[ "$(jq -r .version .claude-plugin/plugin.json)" = "3.30.0" ] || fail "plugin version must be 3.30.0"
+[ "$(jq -r .version .claude-plugin/plugin.json)" = "3.31.0" ] || fail "plugin version must be 3.31.0"
 # --- model sizes documented and released (M33-005) ----------------------------
 grep -q '^## Choosing a model size' <<< "$GUIDE" || fail "README: 'Choosing a model size' section missing (M33-005)"
 grep -qF 'docs/agents/model-sizes.json' <<< "$GUIDE" || fail "README: size map path missing (M33-005)"
@@ -522,17 +522,14 @@ for f in "$CORE" skills/harness-session/SKILL.md; do
   flat="$(tr -d '`' < "$f" | tr '\n' ' ' | tr -s ' ')"
   grep -qF 'FEATURES.json, PROGRESS.md, ARCHITECTURE.md, PRODUCT.md' <<< "$flat" \
     || fail "$f: must name FEATURES.json, PROGRESS.md, ARCHITECTURE.md, PRODUCT.md as read on demand (M34-009)"
-  grep -qF 'grep or sed -n ranges, never whole' <<< "$flat" \
-    || fail "$f: must say read with grep or sed -n ranges, never whole (M34-009)"
+  grep -qF 'read on demand' <<< "$flat" || fail "$f: must say to read supporting files on demand (M34-009)"
 done
 
 # lean reads (M38): one read rule everywhere a session looks, and the
 # dispatched-session card that context.sh --brief prints
 for f in "$CORE" "$TMPL_DIR/AGENTS.md.tmpl" AGENTS.md "$TMPL_DIR/harness-protocol-runs.md" skills/harness-session/SKILL.md; do
-  grep -qF 'grep -n first, then sed -n ≤80 lines; never cat a source file over 200 lines' <<< "$(tr -d '`' < "$f" | tr '\n' ' ' | tr -s ' ')" \
-    || fail "$f: read rule missing (M38-003)"
-  grep -qF 'one read per command, never chained' <<< "$(tr -d '`' < "$f" | tr '\n' ' ' | tr -s ' ')" \
-    || fail "$f: read rule must forbid chained reads (M44-001)"
+  grep -qF 'Reads use the most tokens in a session. Search first, read only the part you need, and never dump a whole large file or log in one read.' "$f" \
+    || fail "$f: one-line read rule missing (M70-001)"
 done
 grep -q '^### 2\.9 Dispatched-session card' "$TMPL_DIR/harness-protocol-runs.md" || fail "protocol 2.9: dispatched-session card missing (M38-001)"
 grep -qF 'feature.sh' "$TMPL_DIR/harness-protocol-runs.md" || fail "protocol 2.7: the brief must paste feature.sh output (M38-002)"
@@ -664,11 +661,13 @@ done
 grep -qF 'SKILL.md, PROGRESS.md, FEATURES.json or a plan whole' "$TMPL_DIR/harness-protocol-runs.md" || fail "protocol 2.7: no-whole-file-reads rule missing (M34-007)"
 shellcheck skills/harness-run/scripts/wait-result.sh skills/harness-run/scripts/wizard.sh
 
-# --- session budget: 60 tool calls or about 150k context (M34-011) ------------------
-for w in '60 tool calls' '150k' 'resume point' 'session budget'; do
-  grep -qF "$w" "$CORE" || fail "protocol section 2: session budget '$w' missing (M34-011)"
+# --- real resource signals and budget recovery (M70-001) ---------------------------
+for f in "$CORE" "$TMPL_DIR/harness-protocol-runs.md" skills/harness-session/SKILL.md; do
+  for w in 'context is running out' 'runtime warning' 'measured status-line notice' 'resume point' 'session budget'; do
+    grep -qF "$w" "$f" || fail "$f: session budget recovery must name '$w' (M70-001)"
+  done
+  ! grep -qiE '[0-9]+ tool calls|150k' "$f" || fail "$f: self-counted session budget (M70-001)"
 done
-grep -qF 'session budget' skills/harness-session/SKILL.md || fail "harness-session: session budget stop missing (M34-011)"
 for f in skills/harness-run/SKILL.md skills/harness-continuous/SKILL.md; do
   grep -qF 'session budget' "$f" || fail "$f: must handle a session-budget stop (M34-011)"
   grep -qF 'once in a fresh session' "$f" || fail "$f: session-budget stop retried once in a fresh session (M34-011)"
