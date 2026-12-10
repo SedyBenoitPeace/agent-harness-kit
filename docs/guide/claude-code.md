@@ -23,15 +23,14 @@ English:
   checks once and stops (AGENTS.md says what counts). The session starts from a short brief (`context.sh`:
   the current milestone, the next feature's full entry and plan section,
   the newest PROGRESS entry, under 80 lines); FEATURES.json, PROGRESS.md,
-  plans and docs are then read on demand with `grep` or `sed -n`, never
-  whole. One read rule for every file: `grep -n` first, then `sed -n` ≤80
-  lines; never `cat` a source file over 200 lines; one read per command, never
-  chained. Builds, simulators and tests run through `quiet.sh <name> --
+  plans and docs are read on demand.
+  Reads use the most tokens in a session. Search first, read only the part you need, and never dump a whole large file or log in one read.
+  Builds, simulators and tests run through `quiet.sh <name> --
   <command>`, which keeps the full log in `.harness-run/logs/` and prints
   only the exit code, the log path, up to 40 error/fail/warning lines and
-  the last 20 lines; `run-gate.sh` prints the same shape. A session that
-  passes about 60 tool calls or 150k tokens of context commits what is
-  safe, notes where to resume and ends `blocked · session budget`.
+  the last 20 lines; `run-gate.sh` prints the same shape. If a real resource
+  limit forces a stop, the builder commits what is safe, leaves a resume point
+  and reports `blocked · session budget`.
   Project-specific readiness checks are optional and live in the target
   repo's own `scripts/preflight.sh`.
 - **harness-run** — work through many features in one conversation

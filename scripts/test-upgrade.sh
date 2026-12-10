@@ -62,7 +62,7 @@ done
 echo "$out" | grep -q '^TODO: .*scripts/e2e.sh' || fail "upgrade: unbounded gate must be a TODO"
 echo "$out" | grep -q "^UPGRADE-NOTE: $(jq -r .version .claude-plugin/plugin.json): " || fail "upgrade: no stamp yet, so every release's notes must print"
 echo "$out" | grep -q '^TODO: .*harness-audit' || fail "upgrade: depends_on/paths via harness-audit must be a TODO"
-grep -qF 'a source file over 200 lines' "$R/AGENTS.md" || fail "upgrade: AGENTS.md without Rules must get the read rule appended (M38-003)"
+grep -qxF -- '- Read rule: Reads use the most tokens in a session. Search first, read only the part you need, and never dump a whole large file or log in one read.' "$R/AGENTS.md" || fail "upgrade: AGENTS.md without Rules must get the read rule appended (M38-003)"
 echo "$out" | grep -q '^CHANGED: AGENTS.md (added the read rule' || fail "upgrade: read rule change not reported"
 echo "$out" | grep -Eq '^(TODO|OK):.*effort' && fail "upgrade: effort is optional, no TODO or OK line for it (M45-001)"
 echo "$out" | grep -q '^TODO: model is now required.*on: M1-001$' || fail "upgrade: an open feature without model must be a TODO naming it (M36-002)"
@@ -242,20 +242,24 @@ git -C "$RR" -c user.email=t@t -c user.name=t add -A; git -C "$RR" -c user.email
 out="$(bash "$UPGRADE" "$RR" 2>&1)" || fail "read rule second run: expected exit 0"
 echo "$out" | grep -q '^OK: AGENTS.md has the read rule' || fail "read rule: second run should be OK"
 [ "$(grep -c 'Read rule:' "$RR/AGENTS.md")" -eq 1 ] || fail "read rule: inserted twice"
-# M44-001: the 3.15 wording is replaced by the current one; an edited line stays
+# Both shipped read rules upgrade to the template. An edited line stays as-is.
 # shellcheck disable=SC2016 # literal backticks
-old_rule='- Read rule: `grep -n` first, then `sed -n` ≤80 lines; never `cat` a source file over 200 lines.'
+rule_315='- Read rule: `grep -n` first, then `sed -n` ≤80 lines; never `cat` a source file over 200 lines.'
+# shellcheck disable=SC2016 # literal backticks
+rule_330="${rule_315%.}"'; one read per command, never chained (`sed …; sed …; rg …`).'
 new_rule="$(grep -m1 '^- Read rule:' skills/harness-initial-setup/templates/AGENTS.md.tmpl)"
-awk -v o="$old_rule" -v r="$new_rule" '$0 == r { print o; next } { print }' "$RR/AGENTS.md" > "$WORK/rr.tmp" && cat "$WORK/rr.tmp" > "$RR/AGENTS.md"
-grep -qxF -- "$old_rule" "$RR/AGENTS.md" || fail "read rule: fixture should hold the 3.15 wording"
-git -C "$RR" -c user.email=t@t -c user.name=t commit -qam old-rule
-out="$(bash "$UPGRADE" "$RR" 2>&1)" || fail "read rule upgrade: expected exit 0"
-echo "$out" | grep -q '^CHANGED: AGENTS.md (read rule: one read per command' || fail "read rule: 3.15 wording must be upgraded (M44-001)"
-grep -qxF -- "$new_rule" "$RR/AGENTS.md" || fail "read rule: 3.15 line must become the template's"
-git -C "$RR" -c user.email=t@t -c user.name=t commit -qam new-rule
-[ "$(grep -c 'Read rule:' "$RR/AGENTS.md")" -eq 1 ] || fail "read rule: upgrade duplicated the line"
-# shellcheck disable=SC2016 # literal backticks
-mine='- Read rule: grep first; never `cat` a source file over 200 lines, my edit.'
+for old_rule in "$rule_315" "$rule_330"; do
+  awk -v o="$old_rule" -v r="$new_rule" '$0 == r { print o; next } { print }' "$RR/AGENTS.md" > "$WORK/rr.tmp"
+  cat "$WORK/rr.tmp" > "$RR/AGENTS.md"
+  grep -qxF -- "$old_rule" "$RR/AGENTS.md" || fail "read rule: fixture should hold the shipped wording"
+  git -C "$RR" -c user.email=t@t -c user.name=t commit -qam old-rule
+  out="$(bash "$UPGRADE" "$RR" 2>&1)" || fail "read rule upgrade: expected exit 0"
+  echo "$out" | grep -q '^CHANGED: AGENTS.md (updated the read rule)' || fail "read rule: shipped wording must be upgraded (M70-001)"
+  grep -qxF -- "$new_rule" "$RR/AGENTS.md" || fail "read rule: shipped line must become the template's"
+  [ "$(grep -c 'Read rule:' "$RR/AGENTS.md")" -eq 1 ] || fail "read rule: upgrade duplicated the line"
+  git -C "$RR" -c user.email=t@t -c user.name=t commit -qam new-rule
+done
+mine='- Read rule: Search the index first and read just the relevant section.'
 awk -v m="$mine" '/^- Read rule:/ { print m; next } { print }' "$RR/AGENTS.md" > "$WORK/rr.tmp" && cat "$WORK/rr.tmp" > "$RR/AGENTS.md"
 edited="$(grep '^- Read rule:' "$RR/AGENTS.md")"
 git -C "$RR" -c user.email=t@t -c user.name=t commit -qam edited-rule

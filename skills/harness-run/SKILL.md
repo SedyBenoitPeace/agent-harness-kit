@@ -99,9 +99,9 @@ tasks run on other providers (Children on other providers), pass
    worktree is clean.
    A `review` feature is not "next" (status.sh never selects it) but is not
    done either: it must leave `review` through the evaluator step.
-6. A `blocked` line whose reason is `session budget` is not a failure: dispatch
-   the same feature once in a fresh session at the same size (it resumes from
-   the builder's note); a second `session budget` stops like any `blocked`.
+6. When the builder reports `blocked` with reason `session budget` after a real
+   resource limit, dispatch the same feature once in a fresh session at the same size.
+   The builder resumes from its note. A second `session budget` stops like any `blocked`.
    Anything else — `blocked`, `gate red`, a missing SESSION line, <id>
    still next, or a dirty tree → relay the subagent's reason to the human
    in one or two lines and STOP. Do not retry or fix it yourself.

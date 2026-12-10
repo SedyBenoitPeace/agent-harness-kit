@@ -18,9 +18,9 @@ run it, never re-derive them by hand. Target: under 30k tokens per retro.
    budget stops, blocked features, cost, Decisions lines and whether each
    check's test failed before it passed. No run report in `docs/runs/`
    → say so and STOP.
-2. Read only that page. Never read raw session logs (CLI transcripts are
-   out of scope), and never a whole file: when a fact needs its cause,
-   `grep -n` the source the page names, then `sed -n` at most 80 lines.
+2. Read that page. Never read raw session logs (CLI transcripts are out of scope).
+   When you need to trace a fact to its cause, search the named source and read
+   only the relevant part, never a whole file.
 3. Find the causes. One run's bad luck is not a pattern: a fix needs a fact
    on the page behind it.
 4. Propose fixes. At most 5 fixes, ranked by severity (most costly first),

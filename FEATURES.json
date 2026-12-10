@@ -8,7 +8,8 @@
     "65": "Runs refuse sequential-only entries",
     "66": "Builders across providers",
     "67": "Parallel PRs never conflict on the harness files",
-    "69": "Lanes like a merge queue; builders across providers by script"
+    "69": "Lanes like a merge queue; builders across providers by script",
+    "70": "Session limits and focused reads"
   },
   "features": [
     {
@@ -587,6 +588,26 @@
         "skills/harness-run/SKILL.md"
       ],
       "notes": "Plan: docs/plans/completed/2026-11-23-m69-optimistic-lanes.md. Released as 3.30.0."
+    },
+    {
+      "id": "M70-001",
+      "milestone": 70,
+      "title": "Session budget stops use real resource signals and file reads use a goal instead of fixed commands",
+      "status": "passing",
+      "verify": "bash scripts/e2e.sh exits 0: the protocol and all builder formats use the one-line read rule, the builder leaves a resume point on a real limit, each orchestrator retries once, and upgrade replaces both shipped read rules while preserving edits",
+      "model": "medium",
+      "depends_on": [],
+      "paths": [
+        "AGENTS.md",
+        "agents/src/harness-builder.md",
+        "docs/agents/harness-protocol.md",
+        "docs/agents/harness-protocol-runs.md",
+        "skills/harness-session/SKILL.md",
+        "skills/harness-run/SKILL.md",
+        "skills/harness-continuous/SKILL.md",
+        "skills/harness-upgrade-structure/scripts/upgrade.sh"
+      ],
+      "notes": "Plan: docs/plans/completed/2026-12-10-m70-budget-and-reads.md. Released as 3.31.0."
     }
   ]
 }

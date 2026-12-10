@@ -80,16 +80,17 @@ if [ -f AGENTS.md ]; then
   rule="$(grep -m1 '^- Read rule:' "$TEMPLATES/AGENTS.md.tmpl")"
   [ -n "$rule" ] || { echo "upgrade: read rule not found in AGENTS.md.tmpl" >&2; exit 2; }
   old_rule='- Read rule: `grep -n` first, then `sed -n` ≤80 lines; never `cat` a source file over 200 lines.'
+  # Replace only the exact wording shipped in 3.15 and 3.30.
+  chained_rule="${old_rule%.}"'; one read per command, never chained (`sed …; sed …; rg …`).'
   if grep -qxF -- "$rule" AGENTS.md; then
     echo "OK: AGENTS.md has the read rule"
-  elif grep -qxF -- "$old_rule" AGENTS.md; then
-    # M44-001: the 3.15 wording gains "one read per command"; an edited line is kept
+  elif grep -qxF -e "$old_rule" -e "$chained_rule" AGENTS.md; then
     tmp="$(mktemp)"
-    awk -v o="$old_rule" -v r="$rule" '$0 == o { print r; next } { print }' AGENTS.md > "$tmp"
+    awk -v o="$old_rule" -v c="$chained_rule" -v r="$rule" '$0 == o || $0 == c { print r; next } { print }' AGENTS.md > "$tmp"
     cat "$tmp" > AGENTS.md; rm -f "$tmp"
-    echo "CHANGED: AGENTS.md (read rule: one read per command, never chained)"
-  elif grep -qF 'never `cat` a source file over 200 lines' AGENTS.md; then
-    echo "OK: AGENTS.md has the read rule"
+    echo "CHANGED: AGENTS.md (updated the read rule)"
+  elif grep -qE '^[[:space:]]*-[[:space:]]+Read rule:' AGENTS.md || grep -qF 'never `cat` a source file over 200 lines' AGENTS.md; then
+    echo "OK: AGENTS.md kept the custom read rule"
   else
     tmp="$(mktemp)"
     if grep -qx '## Rules' AGENTS.md; then
@@ -98,7 +99,7 @@ if [ -f AGENTS.md ]; then
       cat AGENTS.md > "$tmp"; printf '\n%s\n' "$rule" >> "$tmp"
     fi
     cat "$tmp" > AGENTS.md; rm -f "$tmp"
-    echo "CHANGED: AGENTS.md (added the read rule: grep -n first, then sed -n ≤80 lines)"
+    echo "CHANGED: AGENTS.md (added the read rule)"
     lines="$(wc -l < AGENTS.md | tr -d ' ')"
     [ "$lines" -le 100 ] || echo "TODO: AGENTS.md is now $lines lines (limit 100) — trim it"
   fi

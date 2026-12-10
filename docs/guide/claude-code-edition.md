@@ -58,7 +58,8 @@ of git):
   (`.harness-run/start` changes), so each run reports alone.
 - **Session budget notice** — at 80% of `session_budget_tokens` (default
   150000, 0 turns it off) of a builder's context, the status line shows
-  `session budget: Nk of Mk tokens, wrap up`.
+  `session budget: Nk of Mk tokens, wrap up`. Use this measured notice to
+  plan your remaining work and leave a resume point if you need to stop.
 - **Orchestration cost** — the run's total is split into time a builder or
   evaluator was running and time the orchestrator ran alone (dispatching,
   verifying, merging lanes, gates), counted once even with parallel lanes,
